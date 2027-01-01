@@ -5,6 +5,8 @@ require "json"
 
 module GenerateCLDR
   VERSION = "49.1.0"
+  OPERAND_DIGITS = 6
+  OPERAND_BASE = 10**OPERAND_DIGITS
   ROOT = File.expand_path("..", __dir__)
   LOCALES = "spin_i18n/locales"
   SAMPLES = "test/support/cldr_samples.rb"
@@ -23,11 +25,24 @@ module GenerateCLDR
 
   def self.supplemental(path, file, *keys) = JSON.load_file(File.join(path, "supplemental", "#{file}.json")).fetch("supplemental").dig(*keys)
 
+  def self.verify_operand_bound(operand, modulus, values)
+    max = values.scan(/\d+/).map(&:to_i).max
+    fits = if %w[v e].include?(operand)
+             !modulus && max < OPERAND_DIGITS
+           elsif modulus
+             (OPERAND_BASE % modulus.to_i).zero?
+           else
+             max < OPERAND_BASE
+           end
+    raise "CLDR operand exceeds runtime bound: #{operand} #{modulus} #{values}" unless fits
+  end
+
   def self.compile_relation(relation)
     match = /\A([nivfte])(?: % (\d+))? (!?=) ([\d.,]+)\z/.match(relation)
     raise "Unsupported CLDR relation: #{relation}" unless match
 
     operand, modulus, operator, values = match.captures
+    verify_operand_bound(operand, modulus, values)
     term = operand == "n" ? "i" : operand
     term = "#{term} % #{modulus}" if modulus
     tests = values.split(",").map do |value|
@@ -180,6 +195,17 @@ module GenerateCLDR
     end
   end
 
+  def self.emit_operands
+    base = OPERAND_BASE.to_s.reverse.scan(/.{1,3}/).join("_").reverse
+    <<~RUBY
+      #{HEADER.chomp}
+      module SpinI18n
+        CLDR_OPERAND_DIGITS = #{OPERAND_DIGITS}
+        CLDR_OPERAND_BASE = #{base}
+      end
+    RUBY
+  end
+
   def self.build(core, dates)
     rules = supplemental(core, "plurals", "plurals-type-cardinal")
     aliases = supplemental(core, "aliases", "metadata", "alias", "languageAlias")
@@ -190,6 +216,7 @@ module GenerateCLDR
     end
     output = locale_files(rules, files, aliases, likely)
     output.merge(
+      "lib/spin_i18n/cldr_operands.rb" => emit_operands,
       SAMPLES => emit_samples(rules, output.keys.map { |path| File.basename(path, ".rb") }),
       "test/support/phrase_cases.rb" => emit_phrase_cases(files),
       "LICENSE-CLDR" => File.binread(File.join(core, "LICENSE"))

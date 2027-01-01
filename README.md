@@ -33,8 +33,8 @@ Time phrases cover 83 of the 84 languages in rails-i18n 8.1.0, including CLDR al
 `cnr` → `sr-ME` and `tl` → `fil`. Papiamento (`pap`) has cardinal rules and is the
 only Rails language missing time phrases.
 
-On arm64 macOS with Spinel 2026.12.22.1, the same test program yielded 663,208 bytes
-with 0 language requires, 663,512 with German, and 887,720 with German, Japanese,
+On arm64 macOS with Spinel 2026.12.22.1, the same test program yielded 663,016 bytes
+with 0 language requires, 663,336 with German, and 887,576 with German, Japanese,
 and Ukrainian. Run `bin/measure-locales` to reproduce.
 
 [Regenerating data and testing](CONTRIBUTING.md) · [Unicode data license](LICENSE-CLDR)

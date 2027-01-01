@@ -1,6 +1,7 @@
 # strict: true
 
 require_relative "spin_i18n/version"
+require_relative "spin_i18n/cldr_operands"
 
 module SpinI18n
   RULES = {}
@@ -13,9 +14,9 @@ module SpinI18n
     rule = locale_data(RULES, locale)
     return "other" unless rule
 
-    integer, fraction, exponent = decimal_parts(count)
-    significant = fraction.sub(/0+\z/, "") # strict: allow the decimal tuple contains Strings and an Integer
-    rule.call(integer.to_i, fraction.length, fraction.to_i, significant.to_i, exponent) # strict: allow locale rules dispatch at runtime
+    integer, fraction, places, exponent = decimal_parts(count)
+    significant = fraction.sub(/0+\z/, "") # strict: allow the decimal operand tuple contains Strings and Integers
+    rule.call(integer_operand(integer), places, integer_operand(fraction), integer_operand(significant), exponent) # strict: allow locale dispatch
   end
 
   def self.now(locale) = locale_data(NOW, locale)
@@ -49,27 +50,43 @@ module SpinI18n
     raise ArgumentError, "count must be a finite decimal: #{text}" unless DECIMAL.match?(text)
 
     parts = text.downcase.delete_prefix("+").delete_prefix("-").split(/[ec]/)
-    digits = parts[0].split(".")
-    integer = digits[0]
-    fraction = digits[1] || ""
-    power = (parts[1] || "0").to_i
-    return [integer, fraction, 0] if power == 0
+    coefficients = parts[0].split(".")
+    integer = coefficients[0]
+    fraction = coefficients[1] || ""
+    digits = integer + fraction
+    power = decimal_power(parts[1] || "0", digits.length + CLDR_OPERAND_DIGITS + 1)
 
-    whole, decimal = shift_decimal(integer + fraction, integer.length + power)
-    [whole, decimal, text.downcase.include?("c") ? power : 0]
+    whole, decimal, places = shift_decimal(digits, integer.length + power)
+    [whole, decimal, places, text.downcase.include?("c") ? power : 0]
+  end
+
+  def self.decimal_power(text, limit)
+    magnitude = text.sub(/\A[+-]?0*/, "")
+    power = magnitude.length > limit.to_s.length ? limit : [magnitude.to_i, limit].min
+    text.start_with?("-") ? -power : power
   end
 
   def self.shift_decimal(combined, position)
+    places = combined.length - position
     if position <= 0
-      ["0", ("0" * -position) + combined]
-    elsif position >= combined.length
-      [combined + ("0" * (position - combined.length)), ""]
+      ["0", combined, places]
+    elsif places <= 0
+      ["#{combined}#{"0" * [-places, CLDR_OPERAND_DIGITS].min}", "", 0]
     else
-      [combined[0, position], combined[position, combined.length - position]]
+      [combined[0, position], combined[position, places], places]
     end
   end
 
-  private_class_method :locale_data, :decimal_parts, :shift_decimal
+  # Above the largest raw rule bound, preserve the modulus and keep the result
+  # above that bound. This also avoids converting arbitrary-length text to Integer.
+  def self.integer_operand(digits)
+    significant = digits.sub(/\A0+/, "")
+    return significant.to_i if significant.length <= CLDR_OPERAND_DIGITS
+
+    CLDR_OPERAND_BASE + significant[-CLDR_OPERAND_DIGITS, CLDR_OPERAND_DIGITS].to_i
+  end
+
+  private_class_method :locale_data, :decimal_parts, :decimal_power, :shift_decimal, :integer_operand
 end
 
 require_relative "spin_i18n/catalog"

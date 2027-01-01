@@ -9,8 +9,10 @@ module SpinI18n
   def self.now: (name locale) -> String?
 
   private
-  def self.decimal_parts: (count count) -> [String, String, Integer]
-  def self.shift_decimal: (String digits, Integer position) -> [String, String]
+  def self.decimal_parts: (count count) -> [String, String, Integer, Integer]
+  def self.decimal_power: (String text, Integer limit) -> Integer
+  def self.shift_decimal: (String digits, Integer position) -> [String, String, Integer]
+  def self.integer_operand: (String digits) -> Integer
   def self.locale_data: (Hash[untyped, untyped] table, name locale) -> untyped
 
   public

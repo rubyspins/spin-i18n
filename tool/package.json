@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "cldr-core": "49.1.0",
+    "cldr-dates-full": "49.1.0"
+  }
+}

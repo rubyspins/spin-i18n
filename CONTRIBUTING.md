@@ -1,0 +1,43 @@
+# Contributing
+
+## First contribution walkthrough
+
+1. Install Ruby (>= 3.4), Bundler, and Spinel (`spin` and `spinel` on `PATH`).
+2. Edit `lib/spin_i18n.rb` and add test cases in `test/spin_i18n_test.rb` (and update `test/spin_i18n_test.expected` intentionally after checking CRuby output).
+3. Run `./bin/verify`. Both CRuby (isolated gem + Bundler) and Spinel (`spin test` + sibling native consumer) must match byte for byte. Run `bin/lint` and `bin/strict` too.
+4. Keep CRuby-only test dependencies outside `test/*.rb` so `spin test` stays self-contained.
+
+## Testing index resolution locally
+
+Run `./bin/verify --index` to add the disposable Git index check. It exercises
+exact and compatible versions, transitive pins, replay from a lock and stale
+cache recovery. It also checks diagnostics for a missing loader, a missing
+dependency and a manifest version that differs from the index entry.
+
+The index check starts with an empty home and allows Git's local file transport
+only. It creates and removes synthetic repositories as part of the run.
+
+## Reporting Spinel differences
+
+If a small pure-Ruby example behaves differently on CRuby vs Spinel:
+
+1. Check [Spinel's current limitations](https://github.com/matz/spinel/blob/master/docs/limitations.md) first.
+2. Reduce the issue to one self-contained file using synthetic data.
+3. Include exact versions (`ruby --version`, `spinel --version`, `uname -sm`, `cc --version`) and follow [upstream contribution guidance](https://github.com/matz/spinel/blob/master/CONTRIBUTING.md) for compiler bugs.
+
+## Update CLDR data
+
+The pinned npm packages are build-time inputs. From the checkout root:
+
+```sh
+npm ci --ignore-scripts --legacy-peer-deps --prefix tool
+ruby tool/generate_cldr.rb tool/node_modules
+ruby tool/generate_cldr.rb --check tool/node_modules
+```
+
+The generator writes the language files, the Unicode license and the CLDR sample
+and phrase tests. Spin resolves literal sub-requires from the package root, so
+the source for both runtimes lives under `spin_i18n/locales`. RubyGems adds that
+package root to the gem's require paths.
+
+Run `bin/measure-locales` with the pinned `spinel` on PATH to check native code size.

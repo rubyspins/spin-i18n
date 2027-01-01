@@ -1,0 +1,7 @@
+# Added to the rules of spin-lint.
+exclude_paths:
+  - bin/support
+detectors:
+  UncommunicativeMethodName:
+    exclude:
+      - "SpinI18n::Catalog#t"

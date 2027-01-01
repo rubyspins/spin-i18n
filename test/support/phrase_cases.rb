@@ -1,0 +1,43 @@
+# Generated from Unicode CLDR 49.1.0 by tool/generate_cldr.rb.
+
+module PhraseCases
+  def self.run
+    assert_equal("vor 3 Tagen", SpinI18n.relative_time("de", "day", "past", 3))
+    assert_equal("in 3 Tagen", SpinI18n.relative_time("de", "day", "future", 3))
+    assert_equal("jetzt", SpinI18n.now("de"))
+    assert_equal("1 день тому", SpinI18n.relative_time("uk", "day", "past", 1))
+    assert_equal("через 1 день", SpinI18n.relative_time("uk", "day", "future", 1))
+    assert_equal("2 дні тому", SpinI18n.relative_time("uk", "day", "past", 2))
+    assert_equal("через 2 дні", SpinI18n.relative_time("uk", "day", "future", 2))
+    assert_equal("5 днів тому", SpinI18n.relative_time("uk", "day", "past", 5))
+    assert_equal("через 5 днів", SpinI18n.relative_time("uk", "day", "future", 5))
+    assert_equal("11 днів тому", SpinI18n.relative_time("uk", "day", "past", 11))
+    assert_equal("через 11 днів", SpinI18n.relative_time("uk", "day", "future", 11))
+    assert_equal("21 день тому", SpinI18n.relative_time("uk", "day", "past", 21))
+    assert_equal("через 21 день", SpinI18n.relative_time("uk", "day", "future", 21))
+    assert_equal("зараз", SpinI18n.now("uk"))
+    assert_equal("1 dzień temu", SpinI18n.relative_time("pl", "day", "past", 1))
+    assert_equal("za 1 dzień", SpinI18n.relative_time("pl", "day", "future", 1))
+    assert_equal("2 dni temu", SpinI18n.relative_time("pl", "day", "past", 2))
+    assert_equal("za 2 dni", SpinI18n.relative_time("pl", "day", "future", 2))
+    assert_equal("5 dni temu", SpinI18n.relative_time("pl", "day", "past", 5))
+    assert_equal("za 5 dni", SpinI18n.relative_time("pl", "day", "future", 5))
+    assert_equal("11 dni temu", SpinI18n.relative_time("pl", "day", "past", 11))
+    assert_equal("za 11 dni", SpinI18n.relative_time("pl", "day", "future", 11))
+    assert_equal("21 dni temu", SpinI18n.relative_time("pl", "day", "past", 21))
+    assert_equal("za 21 dni", SpinI18n.relative_time("pl", "day", "future", 21))
+    assert_equal("teraz", SpinI18n.now("pl"))
+    assert_equal("قبل 0 يوم", SpinI18n.relative_time("ar", "day", "past", 0))
+    assert_equal("خلال 0 يوم", SpinI18n.relative_time("ar", "day", "future", 0))
+    assert_equal("قبل يوم واحد", SpinI18n.relative_time("ar", "day", "past", 1))
+    assert_equal("خلال يوم واحد", SpinI18n.relative_time("ar", "day", "future", 1))
+    assert_equal("قبل يومين", SpinI18n.relative_time("ar", "day", "past", 2))
+    assert_equal("خلال يومين", SpinI18n.relative_time("ar", "day", "future", 2))
+    assert_equal("قبل 3 أيام", SpinI18n.relative_time("ar", "day", "past", 3))
+    assert_equal("خلال 3 أيام", SpinI18n.relative_time("ar", "day", "future", 3))
+    assert_equal("قبل 11 يومًا", SpinI18n.relative_time("ar", "day", "past", 11))
+    assert_equal("خلال 11 يومًا", SpinI18n.relative_time("ar", "day", "future", 11))
+    assert_equal("الآن", SpinI18n.now("ar"))
+    36
+  end
+end

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+printf 'Languages\tBytes\n'
+for count in 0 1 3; do
+  {
+    echo 'require "spin_i18n"'
+    if (( count >= 1 )); then
+      echo 'require "spin_i18n/locales/de"'
+    fi
+    if (( count == 3 )); then
+      echo 'require "spin_i18n/locales/ja"'
+      echo 'require "spin_i18n/locales/uk"'
+    fi
+    cat <<'RUBY'
+%w[de ja uk].each do |locale|
+  puts SpinI18n.relative_time(locale, "day", "past", 3) || "-"
+end
+RUBY
+  } > "$scratch/main.rb"
+
+  "${SPINEL:-spinel}" --strict-require -I lib -I . "$scratch/main.rb" -o "$scratch/measure" >/dev/null
+  "$scratch/measure" > "$scratch/output"
+  ruby -Ilib -I. "$scratch/main.rb" > "$scratch/expected"
+  diff -u "$scratch/expected" "$scratch/output"
+  loaded=$(awk '$0 != "-" { found++ } END { print found+0 }' "$scratch/output")
+  test "$loaded" -eq "$count"
+  printf '%s\t%s\n' "$count" "$(wc -c < "$scratch/measure" | tr -d ' ')"
+done

@@ -1,0 +1,8 @@
+build/
+vendor/
+*.gem
+.bundle/
+Gemfile.lock
+spin.lock
+
+/tool/node_modules/

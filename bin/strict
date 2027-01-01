@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Check runtime code and the parity entry point.
+cd "$(dirname "$0")/.." || exit
+exec bundle exec spin-strict --in lib --in spin_i18n "$@" test/spin_i18n_test.rb -- -I .

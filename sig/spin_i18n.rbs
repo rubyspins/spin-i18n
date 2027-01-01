@@ -1,0 +1,36 @@
+module SpinI18n
+  VERSION: String
+
+  type name = String | Symbol
+  type count = Integer | Float | String
+
+  def self.plural_category: (name locale, count count) -> String
+  def self.relative_time: (name locale, name unit, name direction, count count) -> String?
+  def self.now: (name locale) -> String?
+
+  private
+  def self.decimal_parts: (count count) -> [String, String, Integer]
+  def self.shift_decimal: (String digits, Integer position) -> [String, String]
+  def self.locale_data: (Hash[untyped, untyped] table, name locale) -> untyped
+
+  public
+
+  class Catalog
+    class MissingTranslation < StandardError
+    end
+
+    class MissingInterpolation < StandardError
+    end
+
+    def initialize: (untyped catalog, ?default_locale: name) -> void
+    def default_locale: () -> String
+    def locales: () -> Array[untyped]
+    def self.from_accept_language: (String? header, Array[String] available, String default) -> String
+    def t: (name key, ?locale: name?, ?count: count?, ?default: untyped, **untyped vars) -> String
+
+    private
+    def lookup: (String locale, String key) -> untyped
+    def select_plural: (untyped entry, String locale, untyped count, String key) -> untyped
+    def interpolate: (untyped template, untyped count, Hash[Symbol, untyped] vars, String key) -> untyped
+  end
+end

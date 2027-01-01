@@ -38,3 +38,43 @@ SpinI18n::PHRASES["kk"] = {
   "year.past.other" => "{0} жыл бұрын"
 }.freeze
 SpinI18n::NOW["kk"] = "қазір".freeze
+
+SpinI18n::PHRASES["kk-af"] = {
+  "day.future.one" => "{0} كۇننەن كەيىن",
+  "day.future.other" => "{0} كۇننەن كەيىن",
+  "day.past.one" => "{0} كۇن بۇرىن",
+  "day.past.other" => "{0} كۇن بۇرىن",
+  "hour.future.one" => "{0} ساعاتتان كەيىن",
+  "hour.future.other" => "{0} ساعاتتان كەيىن",
+  "hour.past.one" => "{0} ساعات بۇرىن",
+  "hour.past.other" => "{0} ساعات بۇرىن",
+  "minute.future.one" => "{0} مينۋتتان كەيىن",
+  "minute.future.other" => "{0} مينۋتتان كەيىن",
+  "minute.past.one" => "{0} مينۋت بۇرىن",
+  "minute.past.other" => "{0} مينۋت بۇرىن",
+  "month.future.one" => "{0} ايدان كەيىن",
+  "month.future.other" => "{0} ايدان كەيىن",
+  "month.past.one" => "{0} اي بۇرىن",
+  "month.past.other" => "{0} اي بۇرىن",
+  "second.future.one" => "{0} سەكۋندتان كەيىن",
+  "second.future.other" => "{0} سەكۋندتان كەيىن",
+  "second.past.one" => "{0} سەكۋند بۇرىن",
+  "second.past.other" => "{0} سەكۋند بۇرىن",
+  "year.future.one" => "{0} جىلدان كەيىن",
+  "year.future.other" => "{0} جىلدان كەيىن",
+  "year.past.one" => "{0} جىل بۇرىن",
+  "year.past.other" => "{0} جىل بۇرىن"
+}.freeze
+SpinI18n::NOW["kk-af"] = "قازىر".freeze
+
+SpinI18n::PHRASES["kk-arab"] = SpinI18n::PHRASES["kk-af"]
+SpinI18n::NOW["kk-arab"] = "قازىر".freeze
+
+SpinI18n::PHRASES["kk-cn"] = SpinI18n::PHRASES["kk-af"]
+SpinI18n::NOW["kk-cn"] = "قازىر".freeze
+
+SpinI18n::PHRASES["kk-ir"] = SpinI18n::PHRASES["kk-af"]
+SpinI18n::NOW["kk-ir"] = "قازىر".freeze
+
+SpinI18n::PHRASES["kk-mn"] = SpinI18n::PHRASES["kk-af"]
+SpinI18n::NOW["kk-mn"] = "قازىر".freeze

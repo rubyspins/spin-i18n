@@ -5,6 +5,7 @@ module SpinI18n
   type count = Integer | Float | String
 
   def self.plural_category: (name locale, count count) -> String
+  def self.plural_rules?: (name locale) -> bool
   def self.relative_time: (name locale, name unit, name direction, count count) -> String?
   def self.now: (name locale) -> String?
 
@@ -24,6 +25,9 @@ module SpinI18n
     class MissingInterpolation < StandardError
     end
 
+    class MissingPluralRules < StandardError
+    end
+
     def initialize: (untyped catalog, ?default_locale: name) -> void
     def default_locale: () -> String
     def locales: () -> Array[untyped]
@@ -33,6 +37,7 @@ module SpinI18n
     private
     def lookup: (String locale, String key) -> untyped
     def select_plural: (untyped entry, String locale, untyped count, String key) -> untyped
+    def require_plural_rules: (untyped entry, String locale) -> void
     def interpolate: (untyped template, untyped count, Hash[Symbol, untyped] vars, String key) -> untyped
   end
 end

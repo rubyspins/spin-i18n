@@ -5,18 +5,15 @@ cd "$(dirname "$0")/.."
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 printf 'Languages\tBytes\n'
-for count in 0 1 3; do
+languages=(de ja uk ar es fr it ko pl ru)
+for count in 0 1 3 10; do
   {
     echo 'require "spin_i18n"'
-    if (( count >= 1 )); then
-      echo 'require "spin_i18n/locales/de"'
-    fi
-    if (( count == 3 )); then
-      echo 'require "spin_i18n/locales/ja"'
-      echo 'require "spin_i18n/locales/uk"'
-    fi
-    cat <<'RUBY'
-%w[de ja uk].each do |locale|
+    for language in "${languages[@]:0:count}"; do
+      echo "require \"spin_i18n/locales/$language\""
+    done
+    cat <<RUBY
+%w[${languages[*]}].each do |locale|
   puts SpinI18n.relative_time(locale, "day", "past", 3) || "-"
 end
 RUBY

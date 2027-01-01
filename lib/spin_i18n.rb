@@ -19,6 +19,11 @@ module SpinI18n
     rule.call(integer_operand(integer), places, integer_operand(fraction), integer_operand(significant), exponent) # strict: allow locale dispatch
   end
 
+  # Whether the file with the locale's plural rules is loaded.
+  def self.plural_rules?(locale)
+    !locale_data(RULES, locale).nil? # strict: allow each locale registry stores a different value type
+  end
+
   def self.now(locale) = locale_data(NOW, locale)
 
   def self.relative_time(locale, unit, direction, count)

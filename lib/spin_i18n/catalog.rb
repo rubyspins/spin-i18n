@@ -4,6 +4,7 @@ module SpinI18n
   class Catalog
     class MissingTranslation < StandardError; end
     class MissingInterpolation < StandardError; end
+    class MissingPluralRules < StandardError; end
 
     QVALUE = /\A(?:0(?:\.\d{1,3})?|1(?:\.0{1,3})?)\z/
     MAX_LANGS = 32
@@ -123,11 +124,20 @@ module SpinI18n
     def select_plural(entry, locale, count, key)
       return entry["zero"] if count == 0 && entry.key?("zero") # strict: allow a plural Hash and numeric or text count
 
+      require_plural_rules(entry, locale)
       cat = SpinI18n.plural_category(locale, count)
       return entry[cat] if entry.key?(cat) # strict: allow the selected catalog entry is a plural Hash
       return entry["other"] if entry.key?("other") # strict: allow the selected catalog entry is a plural Hash
 
       raise MissingTranslation, "missing plural form #{cat.inspect} for #{key.inspect} (#{locale})"
+    end
+
+    # Without its rules every count would be "other", and a page would say "1 items".
+    def require_plural_rules(entry, locale)
+      return if SpinI18n.plural_rules?(locale)
+      return if entry.keys.all? { |form| %w[zero other].include?(form) } # strict: allow the selected catalog entry is a plural Hash
+
+      raise MissingPluralRules, "no plural rules for #{locale.inspect}: require \"spin_i18n/locales/#{locale.split(/[-_]/, 2).first}\""
     end
 
     # Single-pass %{name} substitution so interpolated values are never re-expanded.

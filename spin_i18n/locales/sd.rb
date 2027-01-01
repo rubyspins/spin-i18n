@@ -38,3 +38,22 @@ SpinI18n::PHRASES["sd"] = {
   "year.past.other" => "{0} سال پهرين"
 }.freeze
 SpinI18n::NOW["sd"] = "هاڻي".freeze
+
+SpinI18n::PHRASES["sd-deva"] = {
+  "day.future.other" => "+{0} d",
+  "day.past.other" => "-{0} d",
+  "hour.future.other" => "+{0} h",
+  "hour.past.other" => "-{0} h",
+  "minute.future.other" => "+{0} min",
+  "minute.past.other" => "-{0} min",
+  "month.future.other" => "+{0} m",
+  "month.past.other" => "-{0} m",
+  "second.future.other" => "+{0} s",
+  "second.past.other" => "-{0} s",
+  "year.future.other" => "+{0} y",
+  "year.past.other" => "-{0} y"
+}.freeze
+SpinI18n::NOW["sd-deva"] = "now".freeze
+
+SpinI18n::PHRASES["sd-in"] = SpinI18n::PHRASES["sd-deva"]
+SpinI18n::NOW["sd-in"] = "now".freeze

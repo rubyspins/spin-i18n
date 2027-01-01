@@ -38,3 +38,22 @@ SpinI18n::PHRASES["az"] = {
   "year.past.other" => "{0} il əvvəl"
 }.freeze
 SpinI18n::NOW["az"] = "indi".freeze
+
+SpinI18n::PHRASES["az-cyrl"] = {
+  "day.future.other" => "+{0} d",
+  "day.past.other" => "-{0} d",
+  "hour.future.other" => "+{0} h",
+  "hour.past.other" => "-{0} h",
+  "minute.future.other" => "+{0} min",
+  "minute.past.other" => "-{0} min",
+  "month.future.other" => "+{0} m",
+  "month.past.other" => "-{0} m",
+  "second.future.other" => "+{0} s",
+  "second.past.other" => "-{0} s",
+  "year.future.other" => "+{0} y",
+  "year.past.other" => "-{0} y"
+}.freeze
+SpinI18n::NOW["az-cyrl"] = "now".freeze
+
+SpinI18n::PHRASES["az-ru"] = SpinI18n::PHRASES["az-cyrl"]
+SpinI18n::NOW["az-ru"] = "now".freeze

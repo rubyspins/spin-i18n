@@ -78,7 +78,9 @@ module GenerateCLDR
     "SpinI18n::RULES[#{key}] = ->(#{params.join(", ")}) do\n#{source}\n  else\n    \"other\"\n  end\nend\n"
   end
 
-  def self.phrases(path, tag)
+  def self.phrases(path, tag) = (@phrases ||= {})[path] ||= read_phrases(path, tag)
+
+  def self.read_phrases(path, tag)
     fields = JSON.load_file(path).fetch("main").fetch(tag).dig("dates", "fields")
     values = UNITS.product(DIRECTIONS).flat_map do |unit, direction|
       patterns = fields.fetch(unit).fetch("relativeTime-type-#{direction}")
@@ -89,10 +91,15 @@ module GenerateCLDR
     [values, fields.fetch("second")["relative-type-0"]]
   end
 
-  def self.emit_phrases(tag, values, now)
-    entries = values.sort.map { |key, value| "  #{key.inspect} => #{value.inspect}" }
+  # same_as is a tag written above with the same phrases.
+  def self.emit_phrases(tag, values, now, same_as)
     key = tag.downcase.inspect
-    source = "SpinI18n::PHRASES[#{key}] = {\n#{entries.join(",\n")}\n}.freeze\n"
+    if same_as
+      source = "SpinI18n::PHRASES[#{key}] = SpinI18n::PHRASES[#{same_as.downcase.inspect}]\n"
+    else
+      entries = values.sort.map { |name, value| "  #{name.inspect} => #{value.inspect}" }
+      source = "SpinI18n::PHRASES[#{key}] = {\n#{entries.join(",\n")}\n}.freeze\n"
+    end
     source += "SpinI18n::NOW[#{key}] = #{now.inspect}.freeze\n" if now
     source
   end
@@ -143,6 +150,17 @@ module GenerateCLDR
     end
   end
 
+  # Tags that don't use their language's phrases, and some that do.
+  def self.regional_checks(files)
+    examples = { "zh-TW" => "zh-Hant", "zh-HK" => "zh-Hant-HK", "zh-Hant-SG" => "zh-Hant", "zh-CN" => "zh", "sr-Latn-RS" => "sr-Latn",
+                 "sr-ME" => "sr-Latn-ME", "pt-BR" => "pt", "pt-AO" => "pt-AO", "es-MX" => "es-MX", "en-AU" => "en-AU" }
+    examples.flat_map do |tag, source|
+      values, now = phrases(files.fetch(source), source)
+      phrase_checks(tag, 3, source.start_with?("sr") ? "few" : "other", values) <<
+        "    assert_equal(#{now.inspect}, SpinI18n.now(#{tag.inspect}))"
+    end
+  end
+
   def self.emit_phrase_cases(files)
     examples = { "de" => [3], "uk" => [1, 2, 5, 11, 21], "pl" => [1, 2, 5, 11, 21], "ar" => [0, 1, 2, 3, 11] }
     forms = { "de" => %w[other], "uk" => %w[one few many many one],
@@ -151,15 +169,20 @@ module GenerateCLDR
       values, now = phrases(files.fetch(tag), tag)
       calls = counts.zip(forms.fetch(tag)).flat_map { |count, category| phrase_checks(tag, count, category, values) }
       calls << "    assert_equal(#{now.inspect}, SpinI18n.now(#{tag.inspect}))"
-    end
+    end + regional_checks(files)
     "#{HEADER}\nmodule PhraseCases\n  def self.run\n#{checks.join("\n")}\n    #{checks.size}\n  end\nend\n"
   end
 
-  def self.locale_source(tags, rules, dates)
-    contents = tags.sort.map do |tag|
+  def self.locale_source(rules, dates)
+    written = {}
+    contents = (rules.keys | dates.keys).sort.map do |tag|
       statements = []
       statements << emit_rule(tag, rules.fetch(tag)) if rules.key?(tag)
-      statements << emit_phrases(tag, *dates.fetch(tag)) if dates.key?(tag)
+      if dates.key?(tag)
+        values, now = dates.fetch(tag)
+        statements << emit_phrases(tag, values, now, written[values])
+        written[values] ||= tag
+      end
       statements.join("\n")
     end
     "#{HEADER}# strict: true\n\nrequire \"spin_i18n\"\n\n#{contents.join("\n")}"
@@ -172,11 +195,32 @@ module GenerateCLDR
     by_tag
   end
 
-  def self.locale_dates(files, tags, base_date)
-    tags.filter_map do |tag|
-      date_tag = tag == tags.first ? base_date : tag
-      [tag, phrases(files.fetch(date_tag), date_tag)] if files.key?(date_tag)
-    end.to_h
+  # The tag itself, or the closest shorter one: zh-Hant for zh-Hant-TW.
+  def self.closest(tag, known)
+    tag = tag.rpartition("-").first until tag.empty? || known.key?(tag)
+    tag unless tag.empty?
+  end
+
+  # Regional tags, each with the CLDR locale that has its phrases.
+  def self.regional_sources(files, language, likely)
+    sources = files.keys.grep(/\A#{language}-/).to_h { |tag| [tag, tag] }
+    implied = likely.select { |tag, _| tag.match?(/\A#{language}-(?:[A-Z]{2}|\d{3})\z/) }
+    implied.transform_values { |full| closest(full, files) }.compact.merge(sources)
+  end
+
+  # The language's phrases, and those of each regional tag that would otherwise fall back to
+  # different ones. A region can imply a script: zh-TW is written in zh-Hant.
+  def self.locale_dates(files, language, base_date, likely)
+    return {} unless base_date
+
+    dates = { language => phrases(files.fetch(base_date), base_date) }
+    return dates if language == "und"
+
+    regional_sources(files, language, likely).sort_by { |tag, _| [tag.count("-"), tag] }.each do |tag, source|
+      values = phrases(files.fetch(source), source)
+      dates[tag] = values unless values == dates.fetch(closest(tag, dates))
+    end
+    dates
   end
 
   def self.base_date_tag(language, tags, alias_tag, likely, dates)
@@ -190,7 +234,7 @@ module GenerateCLDR
       alias_tag = aliases[language]
       base_date = base_date_tag(language, by_language[language], alias_tag, likely, files)
       tags = [language] | rule_languages.fetch(language, [])
-      source = locale_source(tags, locale_rules(rules, tags, alias_tag), locale_dates(files, tags, base_date))
+      source = locale_source(locale_rules(rules, tags, alias_tag), locale_dates(files, language, base_date, likely))
       ["#{LOCALES}/#{language}.rb", source]
     end
   end

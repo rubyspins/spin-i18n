@@ -69,11 +69,28 @@ module CatalogCases
     end
   end
 
+  # No language file for "x-pirate": a count must not quietly get the wrong form.
+  def self.rules_not_loaded
+    catalog = SpinI18n::Catalog.new(
+      { "x-pirate" => { "coin" => { "one" => "%{count} coin", "other" => "%{count} coins" }, "rum" => { "other" => "%{count} rum" } } },
+      default_locale: "x-pirate"
+    )
+    assert_equal("1 rum", catalog.t("rum", count: 1))
+    begin
+      catalog.t("coin", count: 1)
+      raise "expected missing plural rules"
+    rescue SpinI18n::Catalog::MissingPluralRules => e
+      assert_equal('no plural rules for "x-pirate": require "spin_i18n/locales/x"', e.message)
+    end
+    assert_equal([true, true, false], %w[en pt_BR x-pirate].map { |locale| SpinI18n.plural_rules?(locale) })
+  end
+
   def self.run
     catalog = SpinI18n::Catalog.new(CatalogCases)
     lookup(catalog)
     negotiation
     errors(catalog)
+    rules_not_loaded
     assert_equal("Hello, Ada!", SpinI18n::Catalog.new(DATA).t("greeting", name: "Ada"))
   end
 end
